@@ -115,7 +115,7 @@ const inc=sum('don')+sum('fees',v=>v[3]=='جمع'),out=sum('exp')+sum('sal',v=>v
 h+=`<div class="stats">${[[rows('students').length,'طالبات'],[rows('staff').length,'عملہ'],[inc,'کل آمدن'],[out,'کل خرچ'],[inc-out,'بقایا رقم']].map(x=>`<div><b>${x[0]}</b>${t(x[1])}</div>`).join('')}</div>`}
 h+=`<h2>${t('اعلانات')}</h2>`+rows('news').map(n=>`<div class="row"><span>${esc(n.v[0])}<br><small>${esc(n.v[2])}</small></span></div>`).join('');
 }else if(tab=='users'){
-h=`<h2>${t('صارف بنائیں')}</h2>${input('em','یوزر نیم','text')}${input('pw','پاس ورڈ','text')}${select('rl','قسم',[['teacher',t('اساتذہ')],['parent',t('والدین')],['office',t('دفتر')]])}${select('sd','طالبہ',[['','—'],...rows('students').map(s=>[s.id,s.v[0]])])}${btn('محفوظ کریں',true,'addUser()')} <small id="um"></small>`;
+h=`<h2>${t('صارف بنائیں')}</h2>${input('em','یوزر نیم','text')}${input('pw','پاس ورڈ','text')}${select('rl','قسم',[['teacher',t('اساتذہ')],['parent',t('والدین')],['office',t('دفتر')]])}<div id="wt">${select('tc','استاد / معلمہ',[['','—'],...rows('staff').map(s=>[s.id,s.v[0]])])}</div><div id="wp" hidden>${select('sd','طالبہ',[['','—'],...rows('students').map(s=>[s.id,s.v[0]])])}</div>${btn('محفوظ کریں',true,'addUser()')} <small id="um"></small>`;
 }else{
 const [title,Fs]=M[tab];
 const can=me.role=='office'||(me.role=='teacher'&&!['time','news'].includes(tab));
@@ -123,7 +123,8 @@ const cur=rows(tab).find(r=>r.id==edit);
 if(can)h+=`<h2>${t(cur?'تبدیلی':'نیا اندراج')}: ${t(title)}</h2>${Fs.map((f,i)=>field(f,i,cur)).join('')}${btn('محفوظ کریں',true,'put()')} <small>${t(msg)}</small>`;
 h+=`<h2>${t(title)} (${rows(tab).length})</h2>`+(rows(tab).map(r=>`<div class="row"><span>${Fs.map((f,j)=>f==':?'?` <small>(${esc(t(r.v[j]||'—'))})</small>`:`${j?'<br>':''}<small>${t(f.split(':')[0])}:</small> ${esc(f.includes(':')&&!f.includes('@')?t(r.v[j]||'—'):r.v[j]||'—')}`).join('')}</span>${can?`<span>${btn('بدلیں',false,`ed('${r.id}')`)} ${btn(ask==r.id?'پکا حذف؟':'حذف',ask==r.id,`del('${r.id}')`)}</span>`:''}</div>`).join('')||`<small>${t('ابھی کوئی اندراج نہیں')}</small>`);
 }
-$('view').innerHTML=h}
+$('view').innerHTML=h;
+if($('rl'))$('rl').onchange=()=>{$('wt').hidden=$('rl').value!='teacher';$('wp').hidden=$('rl').value!='parent'}}
 Object.assign(window,{
 toggleLang(){EN=!EN;try{localStorage.setItem('madrasa-lang',EN?'en':'ur')}catch(e){}msg='';render()},
 go(k){tab=k;edit=ask=null;msg='';render();window.scrollTo(0,0)},
@@ -140,7 +141,7 @@ F.setDoc(ref,{v,sid}).catch(fail);
 edit=null;msg='محفوظ ہو گیا';render()},
 del(id){if(ask!=id)ask=id;else{F.deleteDoc(F.doc(db,tab,id)).catch(fail);ask=edit=null}render()},
 async addUser(){
-const role=$('rl').value,student=$('sd').value,name=$('em').value.trim().toLowerCase(),email=toEmail(name),pw=$('pw').value.trim();
+const role=$('rl').value,student=role=='parent'?$('sd').value:'',staff=role=='teacher'?$('tc').value:'',name=$('em').value.trim().toLowerCase(),email=toEmail(name),pw=$('pw').value.trim();
 const say=(ur,en)=>{const el=$('um');if(el)el.textContent=EN?en:ur};
 if(!/^[a-z0-9._-]{3,20}$/.test(name))return say('یوزر نیم انگریزی حروف یا نمبر میں، 3 سے 20 تک','Username: 3 to 20 English letters or numbers');
 const min=role=='office'?12:6;
@@ -150,7 +151,7 @@ say('انتظار کریں…','Please wait…');
 try{
 const second=A.getAuth(window.second||(window.second=initializeApp(cfg,'second')));
 const c=await A.createUserWithEmailAndPassword(second,email,pw);
-await F.setDoc(F.doc(db,'users',c.user.uid),{role,student,username:name});
+await F.setDoc(F.doc(db,'users',c.user.uid),{role,student,staff,username:name});
 await A.signOut(second);
 $('em').value=$('pw').value='';say('صارف بن گیا','User created')
 }catch(e){console.error(e);
