@@ -60,6 +60,7 @@ const cfg={apiKey:"AIzaSyCouPXjeiaf5VYoEZsN7vxalUkDv2f2Uws",authDomain:"madrasa-
 const app=initializeApp(cfg),auth=A.getAuth(app),db=F.getFirestore(app);
 const M={
 students:['طالبات',['نام','سرپرست','فون','درجہ:ناظرہ|حفظ|عالمہ']],
+cls:['درجات',['درجہ کا نام','استاد / معلمہ']],
 staff:['اساتذہ و عملہ',['نام','ذمہ داری','فون','تنخواہ']],
 att:['حاضری',['طالبہ:@','تاریخ','صبح:حاضر|غیر حاضر|رخصت','دوپہر:حاضر|غیر حاضر|رخصت']],
 satt:['عملہ حاضری',['نام','تاریخ','صبح:حاضر|غیر حاضر|رخصت','دوپہر:حاضر|غیر حاضر|رخصت']],
@@ -79,7 +80,7 @@ const toEmail=u=>{u=u.trim().toLowerCase();return u.includes('@')?u:u+'@madrasa-
 const $=id=>document.getElementById(id);
 const esc=x=>String(x).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 let EN=false;try{EN=localStorage.getItem("madrasa-lang")=="en"}catch(e){}
-const T=Object.fromEntries(`دفتر=Office;اساتذہ=Teachers;والدین=Parents;خلاصہ=Summary;طالبات=Students;اساتذہ و عملہ=Staff;حاضری=Attendance;عملہ حاضری=Staff attendance;سبق رپورٹ=Lesson report;امتحانات=Exams;فیس=Fees;عطیات=Donations;اخراجات=Expenses;تنخواہ=Salary;رخصت=Leave;اوقاتِ کار=Timetable;اعلانات=Announcements;نام=Name;سرپرست=Guardian;فون=Phone;درجہ=Class;ذمہ داری=Role;طالبہ=Student;تاریخ=Date;صبح=Morning;دوپہر=Afternoon;سبق=Lesson (Sabaq);سبق پارہ=Sabaq Para;آموختہ=Revision (Amokhta);کیفیت=Remarks;امتحان=Exam;مضمون=Subject;حاصل نمبر=Marks obtained;کل نمبر=Total marks;مہینہ=Month;رقم=Amount;حالت=Status;عطیہ دہندہ=Donor;مد=Category;تفصیل=Details;از=From;تا=To;وجہ=Reason;وقت=Time;استاد / معلمہ=Teacher;عنوان=Title;ناظرہ=Nazra;حفظ=Hifz;عالمہ=Alimah;حاضر=Present;غیر حاضر=Absent;ہاں=Yes;نہیں=No;باقی=Due;جمع=Paid;ادا=Paid;عام=General;زکوٰۃ=Zakat;صدقہ=Sadaqah;تعمیر=Construction;زیرِ غور=Pending;منظور=Approved;نامنظور=Rejected;ممتاز=Excellent;بہت اچھا=Very good;اچھا=Good;مناسب=Fair;کمزور=Weak;محنت درکار=Needs effort;سبق کچا ہے=Not firm;سبق یاد نہیں=Not memorised;اٹک اٹک کر سنایا=Hesitant;تلفظ و تجوید کی اصلاح درکار=Tajweed needs correction;دوبارہ سنانا ہوگا=Must repeat;بیمار=Sick;رخصت پر=On leave;عملہ=Staff count;آج صبح حاضر=Present this morning;آج دوپہر حاضر=Present this afternoon;کل آمدن=Total income;کل خرچ=Total spent;بقایا رقم=Balance;نیا اندراج=New entry;تبدیلی=Edit;محفوظ کریں=Save;واپس=Back;بدلیں=Edit;حذف=Delete;پکا حذف؟=Confirm delete?;پہلا خانہ پُر کریں=Fill the first field;محفوظ ہو گیا=Saved;لاگ ان=Log in;لاگ آؤٹ=Log out;ای میل=Email;پاس ورڈ=Password;صارف بنائیں=Create user;قسم=Type;دفتر=Office;یوزر نیم یا پاس ورڈ غلط ہے=Wrong username or password;یوزر نیم=Username;یوزر نیم یا ای میل=Username or email;اجازت نہیں ملی=Not allowed;ناکام=Failed;ابھی کوئی اندراج نہیں=No entries yet`.split(';').map(x=>x.split('=')));
+const T=Object.fromEntries(`دفتر=Office;اساتذہ=Teachers;والدین=Parents;خلاصہ=Summary;طالبات=Students;اساتذہ و عملہ=Staff;حاضری=Attendance;عملہ حاضری=Staff attendance;سبق رپورٹ=Lesson report;امتحانات=Exams;فیس=Fees;عطیات=Donations;اخراجات=Expenses;تنخواہ=Salary;رخصت=Leave;اوقاتِ کار=Timetable;اعلانات=Announcements;نام=Name;سرپرست=Guardian;فون=Phone;درجہ=Class;ذمہ داری=Role;طالبہ=Student;تاریخ=Date;صبح=Morning;دوپہر=Afternoon;سبق=Lesson (Sabaq);سبق پارہ=Sabaq Para;آموختہ=Revision (Amokhta);کیفیت=Remarks;امتحان=Exam;مضمون=Subject;حاصل نمبر=Marks obtained;کل نمبر=Total marks;مہینہ=Month;رقم=Amount;حالت=Status;عطیہ دہندہ=Donor;مد=Category;تفصیل=Details;از=From;تا=To;وجہ=Reason;وقت=Time;استاد / معلمہ=Teacher;عنوان=Title;ناظرہ=Nazra;حفظ=Hifz;عالمہ=Alimah;حاضر=Present;غیر حاضر=Absent;ہاں=Yes;نہیں=No;باقی=Due;جمع=Paid;ادا=Paid;درجات=Classes;پوری جماعت کی حاضری=Class attendance;پوری جماعت محفوظ کریں=Save class attendance;درجہ کا نام=Class name;عام=General;زکوٰۃ=Zakat;صدقہ=Sadaqah;تعمیر=Construction;زیرِ غور=Pending;منظور=Approved;نامنظور=Rejected;ممتاز=Excellent;بہت اچھا=Very good;اچھا=Good;مناسب=Fair;کمزور=Weak;محنت درکار=Needs effort;سبق کچا ہے=Not firm;سبق یاد نہیں=Not memorised;اٹک اٹک کر سنایا=Hesitant;تلفظ و تجوید کی اصلاح درکار=Tajweed needs correction;دوبارہ سنانا ہوگا=Must repeat;بیمار=Sick;رخصت پر=On leave;عملہ=Staff count;آج صبح حاضر=Present this morning;آج دوپہر حاضر=Present this afternoon;کل آمدن=Total income;کل خرچ=Total spent;بقایا رقم=Balance;نیا اندراج=New entry;تبدیلی=Edit;محفوظ کریں=Save;واپس=Back;بدلیں=Edit;حذف=Delete;پکا حذف؟=Confirm delete?;پہلا خانہ پُر کریں=Fill the first field;محفوظ ہو گیا=Saved;لاگ ان=Log in;لاگ آؤٹ=Log out;ای میل=Email;پاس ورڈ=Password;صارف بنائیں=Create user;قسم=Type;دفتر=Office;یوزر نیم یا پاس ورڈ غلط ہے=Wrong username or password;یوزر نیم=Username;یوزر نیم یا ای میل=Username or email;اجازت نہیں ملی=Not allowed;ناکام=Failed;ابھی کوئی اندراج نہیں=No entries yet`.split(';').map(x=>x.split('=')));
 const t=s=>EN&&T[s]||s;
 
 const yn=v=>v||'';
@@ -94,9 +95,21 @@ function field(f,i,row){
 const [l,o]=f.split(':'),v=row?row.v[i]:'';
 if(o=='?')return `<div id="f${i}" class="yn">${['ہاں','نہیں'].map(x=>`<label style="margin-inline-end:20px"><input type="checkbox" value="${x}" style="width:auto" ${v==x?'checked':''} onclick="for(const c of this.closest('.yn').querySelectorAll('input'))if(c!=this)c.checked=false"> ${t(x)}</label>`).join('')}</div>`;
 if(o=='@')return select('f'+i,l,rows('students').map(s=>[s.id,s.v[0]]),row&&row.sid);
-if(o)return select('f'+i,l,o.split('|').map(x=>[x,t(x)]),v);
+if(o){let list=o.split('|');
+if(tab=='students'&&l=='درجہ'){const names=rows('cls').map(c=>c.v[0]);if(names.length)list=names;if(v&&!list.includes(v))list=[...list,v]}
+return select('f'+i,l,list.map(x=>[x,t(x)]),v)}
 const date=['تاریخ','از','تا','تاریخِ اجرا'].includes(l),num=['رقم','تنخواہ','حاصل نمبر','کل نمبر'].includes(l);
 return input('f'+i,l,date?'date':num?'number':'text',v||(date?today():''))}
+let B={c:'',d:'',s:'2',marks:{}};
+const classNames=()=>[...new Set(rows('students').map(s=>s.v[3]).filter(Boolean))];
+const attOf=sid=>rows('att').find(r=>r.sid==sid&&r.v[1]==B.d);
+function bulk(){
+const cl=classNames();if(!cl.includes(B.c))B.c=cl[0]||'';if(!B.d)B.d=today();
+const list=rows('students').filter(s=>s.v[3]==B.c);
+return `<h2>${t('پوری جماعت کی حاضری')}</h2>${select('bc','درجہ',cl.map(c=>[c,t(c)]),B.c)}${input('bd','تاریخ','date',B.d)}${select('bs','وقت',[['2',t('صبح')],['3',t('دوپہر')]],B.s)}`
++list.map(s=>{const old=attOf(s.id),v=B.marks[s.id]||(old&&old.v[B.s])||'حاضر';
+return `<div class="row"><span>${esc(s.v[0])}</span><select class="mk" data-id="${s.id}" style="width:auto;margin:0">${['حاضر','غیر حاضر','رخصت'].map(x=>`<option value="${x}" ${x==v?'selected':''}>${t(x)}</option>`).join('')}</select></div>`}).join('')
++(list.length?btn('پوری جماعت محفوظ کریں',true,'saveB()'):`<small>${t('ابھی کوئی اندراج نہیں')}</small>`)+` <small>${t(msg)}</small>`}
 function render(){
 document.documentElement.lang=EN?'en':'ur';document.documentElement.dir=EN?'ltr':'rtl';
 $('ttl').textContent=EN?'Madrasa Hazrat Aisha lil-Banat':'مدرسہ حضرت عائشہ للبنات';
@@ -113,6 +126,10 @@ if(home){
 if(me.role=='office'){
 const inc=sum('don')+sum('fees',v=>v[3]=='جمع'),out=sum('exp')+sum('sal',v=>v[3]=='ادا');
 h+=`<div class="stats">${[[rows('students').length,'طالبات'],[rows('staff').length,'عملہ'],[inc,'کل آمدن'],[out,'کل خرچ'],[inc-out,'بقایا رقم']].map(x=>`<div><b>${x[0]}</b>${t(x[1])}</div>`).join('')}</div>`}
+if(me.role=='office'){
+let names=rows('cls').map(c=>c.v[0]);if(!names.length)names=['ناظرہ','حفظ','عالمہ'];
+names=[...new Set([...names,...rows('students').map(s=>s.v[3]).filter(Boolean)])];
+h+=`<h2>${t('درجات')}</h2><div class="stats">${names.map(n=>`<div><b>${rows('students').filter(s=>s.v[3]==n).length}</b>${esc(t(n))}</div>`).join('')}</div>`}
 h+=`<h2>${t('اعلانات')}</h2>`+rows('news').map(n=>`<div class="row"><span>${esc(n.v[0])}<br><small>${esc(n.v[2])}</small></span></div>`).join('');
 }else if(tab=='users'){
 h=`<h2>${t('صارف بنائیں')}</h2>${input('em','یوزر نیم','text')}${input('pw','پاس ورڈ','text')}${select('rl','قسم',[['teacher',t('اساتذہ')],['parent',t('والدین')],['office',t('دفتر')]])}<div id="wt">${select('tc','استاد / معلمہ',[['','—'],...rows('staff').map(s=>[s.id,s.v[0]])])}</div><div id="wp" hidden>${select('sd','طالبہ',[['','—'],...rows('students').map(s=>[s.id,s.v[0]])])}</div>${btn('محفوظ کریں',true,'addUser()')} <small id="um"></small>`;
@@ -120,14 +137,23 @@ h=`<h2>${t('صارف بنائیں')}</h2>${input('em','یوزر نیم','text')}
 const [title,Fs]=M[tab];
 const can=me.role=='office'||(me.role=='teacher'&&!['time','news'].includes(tab));
 const cur=rows(tab).find(r=>r.id==edit);
+if(can&&tab=='att')h+=bulk();
 if(can)h+=`<h2>${t(cur?'تبدیلی':'نیا اندراج')}: ${t(title)}</h2>${Fs.map((f,i)=>field(f,i,cur)).join('')}${btn('محفوظ کریں',true,'put()')} <small>${t(msg)}</small>`;
 h+=`<h2>${t(title)} (${rows(tab).length})</h2>`+(rows(tab).map(r=>`<div class="row"><span>${Fs.map((f,j)=>f==':?'?` <small>(${esc(t(r.v[j]||'—'))})</small>`:`${j?'<br>':''}<small>${t(f.split(':')[0])}:</small> ${esc(f.includes(':')&&!f.includes('@')?t(r.v[j]||'—'):r.v[j]||'—')}`).join('')}</span>${can?`<span>${btn('بدلیں',false,`ed('${r.id}')`)} ${btn(ask==r.id?'پکا حذف؟':'حذف',ask==r.id,`del('${r.id}')`)}</span>`:''}</div>`).join('')||`<small>${t('ابھی کوئی اندراج نہیں')}</small>`);
 }
 $('view').innerHTML=h;
+for(const [id,k] of [['bc','c'],['bd','d'],['bs','s']])if($(id))$(id).onchange=()=>{B[k]=$(id).value;B.marks={};msg='';render()};
+document.querySelectorAll('.mk').forEach(e=>e.onchange=()=>B.marks[e.dataset.id]=e.value);
 if($('rl'))$('rl').onchange=()=>{$('wt').hidden=$('rl').value!='teacher';$('wp').hidden=$('rl').value!='parent'}}
 Object.assign(window,{
 toggleLang(){EN=!EN;try{localStorage.setItem('madrasa-lang',EN?'en':'ur')}catch(e){}msg='';render()},
 go(k){tab=k;edit=ask=null;msg='';render();window.scrollTo(0,0)},
+saveB(){
+for(const el of document.querySelectorAll('.mk')){
+const s=rows('students').find(x=>x.id==el.dataset.id),old=attOf(s.id),v=old?[...old.v]:[s.v[0],B.d,'',''];
+v[B.s]=el.value;
+F.setDoc(F.doc(db,'att',old?old.id:B.d+'_'+s.id),{v,sid:s.id}).catch(fail)}
+B.marks={};msg='محفوظ ہو گیا';render()},
 ed(id){edit=id;msg='';render();window.scrollTo(0,0)},
 login(){A.signInWithEmailAndPassword(auth,toEmail($('em').value),$('pw').value.trim()).catch(()=>{msg='یوزر نیم یا پاس ورڈ غلط ہے';render()})},
 logout(){A.signOut(auth)},
