@@ -6,8 +6,8 @@
 <title>مدرسہ حضرت عائشہ للبنات</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0b4a3a">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="logo-192.png">
+<link rel="apple-touch-icon" href="logo-192.png">
 <meta name="description" content="مدرسے کے انتظام کی ڈیمو ایپ: دفتر، اساتذہ اور والدین کے لیے اسکرینیں۔ طالبات، حاضری، سبق کی رپورٹ اور فیس کا فرضی ڈیٹا۔">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -51,7 +51,7 @@ input[type=checkbox]{accent-color:var(--main)}
 </head>
 <body>
 <main>
-<header><h1 id="ttl">مدرسہ حضرت عائشہ للبنات</h1><small id="note"></small> <button id="lg" onclick="toggleLang()">English</button></header>
+<header><img src="logo.png" alt="مدرسہ کا لوگو" style="width:150px;max-width:60%;display:block;margin:0 auto 6px"><h1 id="ttl">مدرسہ حضرت عائشہ للبنات</h1><small id="note"></small> <button id="lg" onclick="toggleLang()">English</button></header>
 <nav id="nav"></nav>
 <nav id="menu"></nav>
 <div id="view"></div>
@@ -118,6 +118,9 @@ return `<div class="row"><span>${esc(s.v[0])}</span><select class="mk" data-id="
 function contact(f,v){
 if(!f.includes('فون'))return '';let n=String(v||'').replace(/\D/g,'').replace(/^0+/,'');if(n.length<10)return '';if(n.length==10)n='91'+n;
 return '<br>'+[['tel:+'+n,'کال'],['sms:+'+n,'میسج'],['https://wa.me/'+n,'واٹس ایپ']].map(([u,l])=>`<a class="act" href="${u}" target="_blank" rel="noopener">${t(l)}</a>`).join(' ')}
+function show(k){tab=k;edit=ask=null;msg='';render();window.scrollTo(0,0)}
+history.replaceState(null,'');
+window.addEventListener('popstate',()=>{if(!history.state)show('home')});
 function render(){
 document.documentElement.lang=EN?'en':'ur';document.documentElement.dir=EN?'ltr':'rtl';
 $('ttl').textContent=EN?'Madrasa Hazrat Aisha lil-Banat':'مدرسہ حضرت عائشہ للبنات';
@@ -155,7 +158,10 @@ document.querySelectorAll('.mk').forEach(e=>e.onchange=()=>B.marks[e.dataset.id]
 if($('rl'))$('rl').onchange=()=>{$('wt').hidden=$('rl').value!='teacher';$('wp').hidden=$('rl').value!='parent'}}
 Object.assign(window,{
 toggleLang(){EN=!EN;try{localStorage.setItem('madrasa-lang',EN?'en':'ur')}catch(e){}msg='';render()},
-go(k){tab=k;edit=ask=null;msg='';render();window.scrollTo(0,0)},
+go(k){const inside=history.state&&history.state.page;
+if(k=='home'&&inside)return history.back();
+if(k!='home'&&!inside)history.pushState({page:1},'');
+show(k)},
 saveB(){
 for(const el of document.querySelectorAll('.mk')){
 const s=rows('students').find(x=>x.id==el.dataset.id),old=attOf(s.id),v=old?[...old.v]:[s.v[0],B.d,'',''];
