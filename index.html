@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مدرسہ حضرت عائشہ للبنات</title>
+<meta name="description" content="مدرسے کے انتظام کی ڈیمو ایپ: دفتر، اساتذہ اور والدین کے لیے اسکرینیں۔ طالبات، حاضری، سبق کی رپورٹ اور فیس کا فرضی ڈیٹا۔">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f3f6f4;--card:#fff;--ink:#10261f;--mut:#5d736b;--main:#0b4a3a;--on:#fff;--line:#dce6e1;--gold:#b68a35;--hero:#0b4a3a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#081814;--card:#10251f;--ink:#e8f2ee;--mut:#94aea4;--main:#d9b260;--on:#14200f;--line:#224036;--gold:#d9b260;--hero:#0e3a2f}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#081814;--card:#10251f;--ink:#e8f2ee;--mut:#94aea4;--main:#d9b260;--on:#14200f;--line:#224036;--gold:#d9b260;--hero:#0e3a2f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Nastaliq Urdu',serif;line-height:2.3}
+[dir=ltr] body{font-family:system-ui,sans-serif;line-height:1.6}
+main{max-width:600px;margin:auto;padding:12px}
+header{text-align:center;background:var(--hero);color:#fff;border:2px solid var(--gold);outline:1px solid var(--gold);outline-offset:-8px;border-radius:50% 50% 18px 18px/46px 46px 18px 18px;padding:30px 16px 16px;margin-bottom:14px}
+h1{font-size:1.45rem;color:#f2d492;margin:0;line-height:2.5}
+[dir=ltr] h1{font-family:Georgia,serif;line-height:1.4;margin-bottom:6px}
+header small{color:#d5e5df;display:block}
+header button{background:transparent;color:#f2d492;border-color:var(--gold);margin-top:6px}
+h2{font-size:1.05rem;color:var(--main);margin:20px 0 8px;display:flex;align-items:center;gap:10px}
+h2::after{content:"";flex:1;height:1px;background:var(--gold);opacity:.5}
+small{color:var(--mut)}
+nav{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+#nav{background:var(--card);padding:5px;border-radius:30px;box-shadow:0 4px 14px #0b4a3a1a}
+button,input,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px 14px}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+nav button{flex:1;border-radius:24px}
+#nav button{border:0}
+#menu button{flex:0 1 auto}
+[hidden]{display:none!important}
+#menu.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#menu.grid button{border-radius:14px;border-top:3px solid var(--gold);padding:12px 8px}
+button.on{background:var(--main);color:var(--on);border-color:var(--main)}
+input,select{width:100%;margin-bottom:8px}
+input[type=checkbox]{accent-color:var(--main)}
+#view>.on{width:100%;margin-top:8px;padding:8px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--card);border-radius:14px;border-inline-start:4px solid var(--gold);padding:10px 14px;margin-bottom:8px;box-shadow:0 3px 12px #0b4a3a14}
+.row span{min-width:0;overflow-wrap:anywhere}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin-top:4px}
+.stats div{background:var(--card);border-top:3px solid var(--gold);border-radius:14px;padding:8px 4px;box-shadow:0 3px 12px #0b4a3a14}
+.stats b{display:block;font-size:1.45rem;color:var(--main)}
+</style>
+</head>
+<body>
+<main>
+<header><h1 id="ttl">مدرسہ حضرت عائشہ للبنات</h1><small id="note"></small> <button id="lg" onclick="toggleLang()">English</button></header>
+<nav id="nav"></nav>
+<nav id="menu"></nav>
+<div id="view"></div>
+</main>
+<script type="module">
+const V='https://www.gstatic.com/firebasejs/10.12.2/firebase-';
+const {initializeApp}=await import(V+'app.js');
+const A=await import(V+'auth.js');
+const F=await import(V+'firestore.js');
+const cfg={apiKey:"AIzaSyCouPXjeiaf5VYoEZsN7vxalUkDv2f2Uws",authDomain:"madrasa-management-59b4e.firebaseapp.com",projectId:"madrasa-management-59b4e",storageBucket:"madrasa-management-59b4e.firebasestorage.app",messagingSenderId:"223493074447",appId:"1:223493074447:web:122f98aa25a74988a87d7a"};
+const app=initializeApp(cfg),auth=A.getAuth(app),db=F.getFirestore(app);
+const M={
+students:['طالبات',['نام','سرپرست','فون','درجہ:ناظرہ|حفظ|عالمہ']],
+staff:['اساتذہ و عملہ',['نام','ذمہ داری','فون','تنخواہ']],
+att:['حاضری',['طالبہ:@','تاریخ','صبح:حاضر|غیر حاضر|رخصت','دوپہر:حاضر|غیر حاضر|رخصت']],
+satt:['عملہ حاضری',['نام','تاریخ','صبح:حاضر|غیر حاضر|رخصت','دوپہر:حاضر|غیر حاضر|رخصت']],
+sabaq:['سبق رپورٹ',['طالبہ:@','تاریخ','سبق',':?','سبق پارہ',':?','آموختہ',':?','کیفیت:ممتاز|بہت اچھا|اچھا|مناسب|کمزور|محنت درکار|سبق کچا ہے|سبق یاد نہیں|اٹک اٹک کر سنایا|تلفظ و تجوید کی اصلاح درکار|دوبارہ سنانا ہوگا|بیمار|رخصت پر|غیر حاضر']],
+exam:['امتحانات',['طالبہ:@','امتحان','مضمون','حاصل نمبر','کل نمبر']],
+fees:['فیس',['طالبہ:@','مہینہ','رقم','حالت:باقی|جمع']],
+don:['عطیات',['عطیہ دہندہ','تاریخ','رقم','مد:عام|زکوٰۃ|صدقہ|تعمیر']],
+exp:['اخراجات',['تفصیل','تاریخ','رقم']],
+sal:['تنخواہ',['نام','مہینہ','رقم','حالت:باقی|ادا']],
+leave:['رخصت',['نام','از','تا','وجہ','حالت:زیرِ غور|منظور|نامنظور']],
+time:['اوقاتِ کار',['وقت','درجہ','مضمون','استاد / معلمہ']],
+news:['اعلانات',['عنوان','تاریخ','تفصیل']]};
+
+const ACCESS={office:Object.keys(M),teacher:['att','sabaq','exam','leave','time','news'],parent:['att','sabaq','exam','fees','time','news']};
+let D={},me=null,tab='home',edit=null,ask=null,msg='',stops=[];
+const $=id=>document.getElementById(id);
+const esc=x=>String(x).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+let EN=false;try{EN=localStorage.getItem("madrasa-lang")=="en"}catch(e){}
+const T=Object.fromEntries(`دفتر=Office;اساتذہ=Teachers;والدین=Parents;خلاصہ=Summary;طالبات=Students;اساتذہ و عملہ=Staff;حاضری=Attendance;عملہ حاضری=Staff attendance;سبق رپورٹ=Lesson report;امتحانات=Exams;فیس=Fees;عطیات=Donations;اخراجات=Expenses;تنخواہ=Salary;رخصت=Leave;اوقاتِ کار=Timetable;اعلانات=Announcements;نام=Name;سرپرست=Guardian;فون=Phone;درجہ=Class;ذمہ داری=Role;طالبہ=Student;تاریخ=Date;صبح=Morning;دوپہر=Afternoon;سبق=Lesson (Sabaq);سبق پارہ=Sabaq Para;آموختہ=Revision (Amokhta);کیفیت=Remarks;امتحان=Exam;مضمون=Subject;حاصل نمبر=Marks obtained;کل نمبر=Total marks;مہینہ=Month;رقم=Amount;حالت=Status;عطیہ دہندہ=Donor;مد=Category;تفصیل=Details;از=From;تا=To;وجہ=Reason;وقت=Time;استاد / معلمہ=Teacher;عنوان=Title;ناظرہ=Nazra;حفظ=Hifz;عالمہ=Alimah;حاضر=Present;غیر حاضر=Absent;ہاں=Yes;نہیں=No;باقی=Due;جمع=Paid;ادا=Paid;عام=General;زکوٰۃ=Zakat;صدقہ=Sadaqah;تعمیر=Construction;زیرِ غور=Pending;منظور=Approved;نامنظور=Rejected;ممتاز=Excellent;بہت اچھا=Very good;اچھا=Good;مناسب=Fair;کمزور=Weak;محنت درکار=Needs effort;سبق کچا ہے=Not firm;سبق یاد نہیں=Not memorised;اٹک اٹک کر سنایا=Hesitant;تلفظ و تجوید کی اصلاح درکار=Tajweed needs correction;دوبارہ سنانا ہوگا=Must repeat;بیمار=Sick;رخصت پر=On leave;عملہ=Staff count;آج صبح حاضر=Present this morning;آج دوپہر حاضر=Present this afternoon;کل آمدن=Total income;کل خرچ=Total spent;بقایا رقم=Balance;نیا اندراج=New entry;تبدیلی=Edit;محفوظ کریں=Save;واپس=Back;بدلیں=Edit;حذف=Delete;پکا حذف؟=Confirm delete?;پہلا خانہ پُر کریں=Fill the first field;محفوظ ہو گیا=Saved;لاگ ان=Log in;لاگ آؤٹ=Log out;ای میل=Email;پاس ورڈ=Password;صارف بنائیں=Create user;قسم=Type;دفتر=Office;ای میل یا پاس ورڈ غلط ہے=Wrong email or password;اجازت نہیں ملی=Not allowed;ناکام=Failed;ابھی کوئی اندراج نہیں=No entries yet`.split(';').map(x=>x.split('=')));
+const t=s=>EN&&T[s]||s;
+
+const yn=v=>v||'';
+const today=()=>new Date().toLocaleDateString('en-CA');
+const rows=k=>D[k]||[];
+const sum=(k,f)=>rows(k).filter(r=>!f||f(r.v)).reduce((a,r)=>a+(+r.v[2]||0),0);
+const btn=(label,on,act)=>`<button class="${on?'on':''}" onclick="${act}">${t(label)}</button>`;
+const fail=e=>{msg=e.code=='permission-denied'?'اجازت نہیں ملی':'ناکام';console.error(e);render()};
+function input(id,label,type,v){return `<small>${t(label)}</small><input id="${id}" type="${type}" value="${esc(v||'')}">`}
+function select(id,label,list,v){return `<small>${t(label)}</small><select id="${id}">${list.map(([val,txt])=>`<option value="${esc(val)}" ${val==v?'selected':''}>${esc(txt)}</option>`).join('')}</select>`}
+function field(f,i,row){
+const [l,o]=f.split(':'),v=row?row.v[i]:'';
+if(o=='?')return `<div id="f${i}" class="yn">${['ہاں','نہیں'].map(x=>`<label style="margin-inline-end:20px"><input type="checkbox" value="${x}" style="width:auto" ${v==x?'checked':''} onclick="for(const c of this.closest('.yn').querySelectorAll('input'))if(c!=this)c.checked=false"> ${t(x)}</label>`).join('')}</div>`;
+if(o=='@')return select('f'+i,l,rows('students').map(s=>[s.id,s.v[0]]),row&&row.sid);
+if(o)return select('f'+i,l,o.split('|').map(x=>[x,t(x)]),v);
+const date=['تاریخ','از','تا','تاریخِ اجرا'].includes(l),num=['رقم','تنخواہ','حاصل نمبر','کل نمبر'].includes(l);
+return input('f'+i,l,date?'date':num?'number':'text',v||(date?today():''))}
+function render(){
+document.documentElement.lang=EN?'en':'ur';document.documentElement.dir=EN?'ltr':'rtl';
+$('ttl').textContent=EN?'Madrasa Hazrat Aisha lil-Banat':'مدرسہ حضرت عائشہ للبنات';
+$('lg').textContent=EN?'اردو':'English';
+const home=tab=='home';
+document.querySelector('header').hidden=!home;
+$('nav').innerHTML=me&&home?btn('لاگ آؤٹ',false,'logout()'):'';
+if(!me){$('menu').innerHTML='';$('view').innerHTML=input('em','ای میل','email')+input('pw','پاس ورڈ','password')+btn('لاگ ان',true,'login()')+` <small>${t(msg)}</small>`;return}
+const tabs=ACCESS[me.role];
+$('menu').className=home?'grid':'';
+$('menu').innerHTML=home?tabs.map(k=>btn(M[k][0],false,`go('${k}')`)).join('')+(me.role=='office'?btn('صارف بنائیں',false,"go('users')"):''):btn('واپس',true,"go('home')");
+let h='';
+if(home){
+if(me.role=='office'){
+const inc=sum('don')+sum('fees',v=>v[3]=='جمع'),out=sum('exp')+sum('sal',v=>v[3]=='ادا');
+h+=`<div class="stats">${[[rows('students').length,'طالبات'],[rows('staff').length,'عملہ'],[inc,'کل آمدن'],[out,'کل خرچ'],[inc-out,'بقایا رقم']].map(x=>`<div><b>${x[0]}</b>${t(x[1])}</div>`).join('')}</div>`}
+h+=`<h2>${t('اعلانات')}</h2>`+rows('news').map(n=>`<div class="row"><span>${esc(n.v[0])}<br><small>${esc(n.v[2])}</small></span></div>`).join('');
+}else if(tab=='users'){
+h=`<h2>${t('صارف بنائیں')}</h2>${input('em','ای میل','email')}${input('pw','پاس ورڈ','text')}${select('rl','قسم',[['teacher',t('اساتذہ')],['parent',t('والدین')],['office',t('دفتر')]])}${select('sd','طالبہ',[['','—'],...rows('students').map(s=>[s.id,s.v[0]])])}${btn('محفوظ کریں',true,'addUser()')} <small>${t(msg)}</small>`;
+}else{
+const [title,Fs]=M[tab];
+const can=me.role=='office'||(me.role=='teacher'&&!['time','news'].includes(tab));
+const cur=rows(tab).find(r=>r.id==edit);
+if(can)h+=`<h2>${t(cur?'تبدیلی':'نیا اندراج')}: ${t(title)}</h2>${Fs.map((f,i)=>field(f,i,cur)).join('')}${btn('محفوظ کریں',true,'put()')} <small>${t(msg)}</small>`;
+h+=`<h2>${t(title)} (${rows(tab).length})</h2>`+(rows(tab).map(r=>`<div class="row"><span>${Fs.map((f,j)=>f==':?'?` <small>(${esc(t(r.v[j]||'—'))})</small>`:`${j?'<br>':''}<small>${t(f.split(':')[0])}:</small> ${esc(f.includes(':')&&!f.includes('@')?t(r.v[j]||'—'):r.v[j]||'—')}`).join('')}</span>${can?`<span>${btn('بدلیں',false,`ed('${r.id}')`)} ${btn(ask==r.id?'پکا حذف؟':'حذف',ask==r.id,`del('${r.id}')`)}</span>`:''}</div>`).join('')||`<small>${t('ابھی کوئی اندراج نہیں')}</small>`);
+}
+$('view').innerHTML=h}
+Object.assign(window,{
+toggleLang(){EN=!EN;try{localStorage.setItem('madrasa-lang',EN?'en':'ur')}catch(e){}msg='';render()},
+go(k){tab=k;edit=ask=null;msg='';render();window.scrollTo(0,0)},
+ed(id){edit=id;msg='';render();window.scrollTo(0,0)},
+login(){A.signInWithEmailAndPassword(auth,$('em').value.trim(),$('pw').value).catch(()=>{msg='ای میل یا پاس ورڈ غلط ہے';render()})},
+logout(){A.signOut(auth)},
+put(){
+const Fs=M[tab][1];let sid=null;
+const v=Fs.map((f,i)=>{const el=$('f'+i);if(f.endsWith(':?'))return (el.querySelector(':checked')||{value:''}).value;
+if(f.endsWith(':@')){sid=el.value;return el.selectedOptions[0]?el.selectedOptions[0].text:''}return el.value.trim()});
+if(!v[0]){msg='پہلا خانہ پُر کریں';render();return}
+const ref=edit?F.doc(db,tab,edit):F.doc(F.collection(db,tab));
+F.setDoc(ref,{v,sid}).catch(fail);
+edit=null;msg='محفوظ ہو گیا';render()},
+del(id){if(ask!=id)ask=id;else{F.deleteDoc(F.doc(db,tab,id)).catch(fail);ask=edit=null}render()},
+async addUser(){
+const role=$('rl').value,student=$('sd').value,email=$('em').value.trim(),pw=$('pw').value;
+if(role=='parent'&&!student){msg='ناکام';render();return}
+try{
+const second=A.getAuth(window.second||(window.second=initializeApp(cfg,'second')));
+const c=await A.createUserWithEmailAndPassword(second,email,pw);
+await F.setDoc(F.doc(db,'users',c.user.uid),{role,student,email});
+await A.signOut(second);msg='محفوظ ہو گیا';render()
+}catch(e){fail(e)}}
+});
+const watch=(ref,set)=>stops.push(F.onSnapshot(ref,s=>{set(s);if(!document.activeElement||!['INPUT','SELECT'].includes(document.activeElement.tagName))render()},fail));
+A.onAuthStateChanged(auth,async u=>{
+stops.forEach(s=>s());stops=[];D={};me=null;tab='home';msg='';
+if(u){
+try{const s=await F.getDoc(F.doc(db,'users',u.uid));if(s.exists()&&ACCESS[s.data().role])me=s.data()}catch(e){console.error(e)}
+if(!me)msg='اجازت نہیں ملی';
+else{
+const parent=me.role=='parent';
+const list=k=>s=>D[k]=s.docs.map(d=>({id:d.id,...d.data()}));
+for(const k of ACCESS[me.role]){
+const c=F.collection(db,k);
+watch(parent&&!['time','news'].includes(k)?F.query(c,F.where('sid','==',me.student)):c,list(k))}
+if(parent)watch(F.doc(db,'students',me.student),s=>D.students=[{id:s.id,...s.data()}]);
+else if(me.role=='teacher')watch(F.collection(db,'students'),list('students'));
+}}
+render()});
+render();
+</script>
+</body>
+</html>
